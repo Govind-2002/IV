@@ -1,0 +1,66 @@
+const mongoose = require('mongoose');
+
+const bookingSchema = new mongoose.Schema(
+  {
+    artistId: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
+      ref: 'Artist'
+    },
+
+    // Event Info
+    eventName: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    eventDate: {
+      type: Date,
+      required: true
+    },
+    eventTime: {
+      type: String,
+      required: true
+    },
+    venue: {
+      type: String,
+      required: true
+    },
+
+    // Contact Info
+    contactName: {
+      type: String,
+      required: true
+    },
+    contactPhone: {
+      type: String,
+      required: true
+    },
+    contactEmail: {
+      type: String,
+      required: true
+    },
+
+    // Additional info
+    requirements: {
+      type: String
+    },
+
+    // Payment Info (mocked)
+    paymentMethod: {
+      type: String,
+      enum: ['card', 'upi', 'netbanking'],
+      required: true
+    },
+
+    // Optional: status
+    status: {
+      type: String,
+      enum: ['pending', 'confirmed', 'cancelled'],
+      default: 'pending'
+    }
+  },
+  { timestamps: true }
+);
+
+module.exports = mongoose.model('Booking', bookingSchema);

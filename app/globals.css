@@ -1,0 +1,119 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+@layer base {
+  :root {
+    --background: 36 56% 90%; /* #F5E7D5 Desaturated earthy tone */
+    --foreground: 30 43% 12%; /* Dark Brown for text */
+
+    --muted: 36 50% 85%;
+    --muted-foreground: 30 30% 35%;
+
+    --popover: 36 56% 92%; /* Slightly lighter than background for popovers */
+    --popover-foreground: 30 43% 12%;
+
+    --card: 36 56% 92%; /* Slightly lighter than background for cards */
+    --card-foreground: 30 43% 12%;
+
+    --border: 36 40% 80%;
+    --input: 36 45% 88%;
+
+    --primary: 27 91% 37%; /* Amber-700 #b45309 */
+    --primary-foreground: 20 100% 98%; /* Off-white for contrast on Amber-700 */
+
+    --secondary: 36 60% 82%; /* Lighter earthy tone for secondary elements */
+    --secondary-foreground: 30 43% 12%;
+
+    --accent: 36 100% 65%; /* Analogous orange-yellow #FFB84D */
+    --accent-foreground: 30 43% 12%; /* Dark Brown for contrast on Accent */
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+
+    --ring: 27 91% 37%; /* Amber-700 for focus rings */
+    --radius: 0.5rem;
+
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+
+    --sidebar-background: 36 50% 88%;
+    --sidebar-foreground: 30 43% 15%;
+    --sidebar-primary: 27 91% 37%;
+    --sidebar-primary-foreground: 20 100% 98%;
+    --sidebar-accent: 36 70% 80%;
+    --sidebar-accent-foreground: 30 43% 12%;
+    --sidebar-border: 36 40% 75%;
+    --sidebar-ring: 27 91% 37%;
+  }
+
+  .dark {
+    --background: 30 15% 21%; /* Dark earthy brown */
+    --foreground: 33 25% 84%; /* Light earthy tone for text */
+
+    --muted: 30 15% 28%;
+    --muted-foreground: 33 25% 65%;
+
+    --popover: 30 15% 25%;
+    --popover-foreground: 33 25% 84%;
+
+    --card: 30 15% 25%;
+    --card-foreground: 33 25% 84%;
+
+    --border: 30 15% 30%;
+    --input: 30 15% 32%;
+
+    --primary: 27 91% 37%; /* Amber-700 #b45309 */
+    --primary-foreground: 20 100% 98%; /* Off-white for contrast on Amber-700 */
+
+    --secondary: 30 15% 35%; /* Slightly lighter dark earthy tone */
+    --secondary-foreground: 33 25% 84%;
+
+    --accent: 36 100% 65%; /* Analogous orange-yellow #FFB84D */
+    --accent-foreground: 30 43% 12%; /* Dark Brown for contrast on Accent */
+
+    --destructive: 0 72.2% 50.6%;
+    --destructive-foreground: 0 0% 98%;
+
+    --ring: 27 91% 37%; /* Amber-700 for focus rings */
+    
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+
+    --sidebar-background: 30 15% 18%;
+    --sidebar-foreground: 33 25% 80%;
+    --sidebar-primary: 27 91% 37%;
+    --sidebar-primary-foreground: 20 100% 98%;
+    --sidebar-accent: 30 15% 25%;
+    --sidebar-accent-foreground: 33 25% 84%;
+    --sidebar-border: 30 15% 28%;
+    --sidebar-ring: 27 91% 37%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-tight;
+  }
+  h1 { @apply text-4xl; }
+  h2 { @apply text-3xl; }
+  h3 { @apply text-2xl; }
+  h4 { @apply text-xl; }
+}
