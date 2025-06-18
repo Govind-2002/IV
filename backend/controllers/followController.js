@@ -69,3 +69,22 @@ exports.getFollowing = async (req, res) => {
     return res.status(500).json({ message: "Server error", error: err.message });
   }
 };
+
+// @desc    Check if follower is already following another artist
+// @route   POST /api/v1/follow/is-following
+// @access  Public
+exports.checkFollowStatus = async (req, res) => {
+  try {
+    const { followerId, followingId } = req.body;
+
+    if (!followerId || !followingId) {
+      return res.status(400).json({ message: "Both followerId and followingId are required." });
+    }
+
+    const isFollowing = await Follow.exists({ followerId, followingId });
+    res.status(200).json({ isFollowing: !!isFollowing });
+  } catch (error) {
+    console.error("❌ Error checking follow status:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};

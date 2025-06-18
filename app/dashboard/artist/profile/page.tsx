@@ -12,7 +12,9 @@ import { User, Mail, Phone, Palette, MapPin, Save, Image as ImageIcon, Upload, U
 import { artistCategories, indianStates, mockArtists } from '@/lib/mock-data';
 import NextImage from 'next/image';
 import { useEffect, useState } from "react";
-import type { Artist } from "@/types";
+import type { Artist } from "@/types"; 1
+import { indianMajorCities } from '@/lib/mock-data';
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 export default function ArtistProfilePage() {
   const { toast } = useToast();
@@ -33,14 +35,19 @@ export default function ArtistProfilePage() {
     unavailableDates: [],
     phone: '',
     email: '',
-    budget: '',
+    budget: {
+      average: '',
+      minimum: '',
+    },
     city: '',
     state: '',
     performAbroad: false,
     performPanIndia: false,
     preferredLocations: ''
   });
-
+  const [pendingGalleryUploads, setPendingGalleryUploads] = useState<File[]>([]);
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  const [selectedCities, setSelectedCities] = useState<string[]>([]);
 
   useEffect(() => {
     const fetchArtistData = async () => {
@@ -54,6 +61,7 @@ export default function ArtistProfilePage() {
         if (response.ok) {
           setArtistData(data.artist);
           setFormData(data.artist);
+          setGalleryImages(data.artist.galleryImages || []);
         } else {
           console.error("Failed to fetch artist:", data.message);
         }
@@ -64,6 +72,32 @@ export default function ArtistProfilePage() {
 
     fetchArtistData();
   }, []);
+
+  useEffect(() => {
+    if (formData.preferredLocations) {
+      const parsed = formData.preferredLocations.split(',').map(c => c.trim());
+      setSelectedCities(parsed);
+    }
+  }, [formData.preferredLocations]);
+
+  const handleAddCity = (city: string) => {
+    if (!selectedCities.includes(city)) {
+      const updated = [...selectedCities, city];
+      setSelectedCities(updated);
+
+      // Also update the formData's preferredLocations field
+      setFormData(prev => ({
+        ...prev,
+        preferredLocations: updated.join(', ')
+      }));
+    }
+  };
+
+  const handleRemoveCity = (city: string) => {
+    const updated = selectedCities.filter(c => c !== city);
+    setSelectedCities(updated);
+    setFormData({ ...formData, preferredLocations: updated.join(', ') });
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -78,25 +112,41 @@ export default function ArtistProfilePage() {
       return;
     }
 
-    const {
-      description,
-      imageUrl,
-      location,
-      detailedProfile,
-      rating,
-      priceRange,
-      dataAiHint,
-      unavailableDates,
-      ...allowedFields
-    } = formData;
-
     try {
+      let uploadedImageUrls: string[] = [];
+
+      // ✅ Upload gallery images using FormData and multer route
+      if (pendingGalleryUploads.length > 0) {
+        for (const file of pendingGalleryUploads) {
+          const formData = new FormData();
+          formData.append('image', file);
+          formData.append("artistId", artistId);
+
+          const uploadRes = await fetch(`http://localhost:5000/api/v1/artists/${artistId}/upload-image`, {
+            method: "POST",
+            body: formData,
+          });
+
+          const uploadData = await uploadRes.json();
+          if (uploadRes.ok) {
+            uploadedImageUrls.push(uploadData.imageUrl);
+          } else {
+            console.error("Image upload failed:", uploadData.error);
+          }
+        }
+      }
+
+      const updatedFormData = {
+        ...formData,
+        galleryImages: [...(formData.galleryImages || []), ...uploadedImageUrls],
+      };
+
       const res = await fetch(`http://localhost:5000/api/v1/artists/${artistId}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(allowedFields),
+        body: JSON.stringify(updatedFormData),
       });
 
       const result = await res.json();
@@ -106,6 +156,7 @@ export default function ArtistProfilePage() {
           title: "Profile Updated",
           description: "Your artist profile has been successfully updated.",
         });
+        setPendingGalleryUploads([]); // ✅ Clear after success
       } else {
         toast({
           title: "Update Failed",
@@ -123,6 +174,40 @@ export default function ArtistProfilePage() {
     }
   };
 
+  const handleImageSelection = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files) {
+      const fileArray = Array.from(files);
+      setPendingGalleryUploads(prev => [...prev, ...fileArray]);
+      // Optionally preview selected images:
+      const previewUrls = fileArray.map(file => URL.createObjectURL(file));
+      setGalleryImages(prev => [...prev, ...previewUrls]);
+    }
+  };
+
+  const handleDeleteImage = async (urlToDelete: string) => {
+    const artistId = localStorage.getItem("loggedInArtistId");
+    if (!artistId) return;
+
+    try {
+      const res = await fetch(`http://localhost:5000/api/v1/artists/${artistId}/remove-image`, {
+        method: 'PUT',
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ imageUrl: urlToDelete }),
+      });
+
+      if (res.ok) {
+        setGalleryImages(prev => prev.filter(url => url !== urlToDelete));
+        toast({ title: "Image removed", description: "Successfully removed from your gallery." });
+      } else {
+        toast({ title: "Delete failed", description: "Could not remove image", variant: "destructive" });
+      }
+    } catch (err) {
+      toast({ title: "Server Error", description: "Failed to delete image", variant: "destructive" });
+    }
+  };
 
   if (!artistData) {
     return (
@@ -255,9 +340,35 @@ export default function ArtistProfilePage() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="md:col-span-2">
-                  <Label htmlFor="budget">Budget / Expected Remuneration</Label>
-                  <Input id="budget" placeholder="e.g., ₹10,000 per event" defaultValue={formData.budget} onChange={(e) => setFormData({ ...formData, budget: e.target.value })} />
+                <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="avgBudget">Average Budget</Label>
+                    <Input
+                      id="avgBudget"
+                      placeholder="e.g., ₹15,000"
+                      value={formData.budget.average || ''}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          budget: { ...formData.budget, average: e.target.value },
+                        })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="minBudget">Minimum Budget</Label>
+                    <Input
+                      id="minBudget"
+                      placeholder="e.g., ₹8,000"
+                      value={formData.budget.minimum || ''}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          budget: { ...formData.budget, minimum: e.target.value },
+                        })
+                      }
+                    />
+                  </div>
                 </div>
               </div>
               <div className="mt-4">
@@ -282,9 +393,53 @@ export default function ArtistProfilePage() {
                   } />
                   <Label htmlFor="editPerformPanIndia" className="font-normal flex items-center gap-1"><MapIcon size={16} /> Willing to Perform PAN India</Label>
                 </div>
-                <div>
-                  <Label htmlFor="editSpecificLocations">Specify Other Preferred Cities/Regions</Label>
-                  <Textarea id="editSpecificLocations" placeholder="e.g., Mumbai, Delhi, South India..." rows={2} defaultValue={formData.preferredLocations} onChange={(e) => setFormData({ ...formData, preferredLocations: e.target.value })} />
+                <div className="space-y-3">
+                  <Label className="block">Preferred Cities</Label>
+
+                  {/* Dropdown menu trigger */}
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button type="button" variant="outline">Select Cities</Button>
+                    </PopoverTrigger>
+
+                    <PopoverContent className="w-64 p-2 space-y-1 max-h-64 overflow-auto">
+                      {indianMajorCities.map((city) => (
+                        <div key={city} className="flex items-center justify-between bg-muted px-3 py-1 rounded">
+                          <span>{city}</span>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="text-primary"
+                            onClick={() => handleAddCity(city)}
+                            disabled={selectedCities.includes(city)}
+                          >
+                            +
+                          </Button>
+                        </div>
+                      ))}
+                    </PopoverContent>
+                  </Popover>
+
+                  {/* Selected city tags with remove option */}
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {selectedCities.map((city) => (
+                      <div
+                        key={city}
+                        className="flex items-center bg-muted text-sm rounded-full px-3 py-1 space-x-2 border"
+                      >
+                        <span>{city}</span>
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => handleRemoveCity(city)}
+                          className="h-4 w-4"
+                        >
+                          <Trash2 className="h-3 w-3 text-destructive" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </section>
@@ -295,19 +450,38 @@ export default function ArtistProfilePage() {
               <CardDescription className="mb-4 text-sm">Showcase your work by adding images to your gallery. (Max 10 images)</CardDescription>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 mb-4">
                 {/* Placeholder for existing images - map through them here */}
-                {[1, 2, 3].map(i => (
-                  <div key={i} className="aspect-square border border-muted rounded-md flex items-center justify-center relative group bg-muted/20 overflow-hidden">
-                    <NextImage src={`https://placehold.co/200x200.png`} alt={`Gallery image ${i}`} width={200} height={200} className="object-cover w-full h-full" data-ai-hint="portfolio image" />
-                    <Button variant="destructive" size="icon" className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity h-7 w-7 z-10">
+                {galleryImages.map((url, i) => (
+                  <div
+                    key={i}
+                    className="aspect-square border border-muted rounded-md flex items-center justify-center relative group bg-muted/20 overflow-hidden"
+                  >
+                    <NextImage
+                      src={url}
+                      alt={`Gallery image ${i}`}
+                      width={200}
+                      height={200}
+                      className="object-cover w-full h-full"
+                      data-ai-hint="portfolio image"
+                    />
+
+                    {/* Optional delete button */}
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="icon"
+                      className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity h-7 w-7 z-10"
+                      onClick={() => handleDeleteImage(url)}
+                    >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 ))}
+
                 {/* Upload new image placeholder */}
                 <label htmlFor="galleryUpload" className="aspect-square border-2 border-dashed border-muted rounded-md flex flex-col items-center justify-center cursor-pointer hover:border-primary hover:bg-primary/5 transition-colors">
                   <UploadCloud className="h-10 w-10 text-muted-foreground mb-2" />
                   <span className="text-xs text-center text-muted-foreground px-1">Add Image</span>
-                  <Input type="file" id="galleryUpload" multiple accept="image/*" className="sr-only" />
+                  <Input type="file" id="galleryUpload" multiple accept="image/*" className="sr-only" onChange={handleImageSelection} />
                 </label>
               </div>
               <p className="text-xs text-muted-foreground">Feature to upload and manage gallery images coming soon.</p>
