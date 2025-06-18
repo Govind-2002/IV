@@ -10,25 +10,35 @@ import { ArrowRight, ChevronRight } from 'lucide-react';
 
 export default function ArtistBookingPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [filteredArtists, setFilteredArtists] = useState<Artist[]>(mockArtists);
   const [isClient, setIsClient] = useState(false);
   const artistsGridRef = useRef<HTMLDivElement>(null);
+  const [allArtists, setAllArtists] = useState<Artist[]>([]);
+  const [filteredArtists, setFilteredArtists] = useState<Artist[]>([]);
 
   useEffect(() => {
+    const fetchArtists = async () => {
+      try {
+        const res = await fetch("http://localhost:5000/api/v1/artists");
+        const data = await res.json();
+        // console.log(data);
+        setAllArtists(data || []);
+        setFilteredArtists(data.artists?.slice(0, 6) || []);
+      } catch (err) {
+        console.error("Failed to fetch artists:", err);
+      }
+    };
+
     setIsClient(true);
+    fetchArtists();
   }, []);
 
   useEffect(() => {
-    let artists = mockArtists;
+    let artists = [...allArtists];
     if (selectedCategory !== 'All') {
       artists = artists.filter(artist => artist.category === selectedCategory);
     }
-    // For the "Top Artists to Book" section, let's limit to first few if 'All' is selected initially,
-    // or show all if a specific category is selected. This can be adjusted.
-    // For this example, if selectedCategory is 'All', we'll show a subset for "Top Artists".
-    // If you want the "Top Artists" to always be a specific curated list, this logic would change.
     setFilteredArtists(selectedCategory === 'All' ? artists.slice(0, 6) : artists);
-  }, [selectedCategory]);
+  }, [selectedCategory, allArtists]);
 
   const currentArtists = useMemo(() => {
     return filteredArtists;
@@ -36,9 +46,9 @@ export default function ArtistBookingPage() {
 
   const handleCategorySelect = (category: string) => {
     setSelectedCategory(category);
-     artistsGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    artistsGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-  
+
   const scrollToGrid = () => {
     artistsGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -54,7 +64,7 @@ export default function ArtistBookingPage() {
     setFilteredArtists(mockArtists); // Show all artists
     scrollToGrid();
   };
-  
+
   if (!isClient) {
     // Basic skeleton or loading state for SSR/initial load
     return (
@@ -77,18 +87,18 @@ export default function ArtistBookingPage() {
             <div className="h-6 bg-muted rounded w-1/4 mx-auto"></div>
           </div>
         </div>
-         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="h-8 bg-muted rounded w-1/3 mx-auto mb-10"></div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1,2,3].map(i => <div key={i} className="h-72 bg-muted rounded-lg"></div>)}
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map(i => <div key={i} className="h-72 bg-muted rounded-lg"></div>)}
+          </div>
         </div>
       </div>
     );
   }
 
   // Determine which artists to show as "Top Artists" - e.g., first 3-6 from the general pool or a specific curated list
-  const topArtists = mockArtists.slice(0, 3); // Example: show first 3 as "Top Artists"
+  const topArtists = allArtists.slice(0, 3); // Example: show first 3 as "Top Artists"
 
   return (
     <>
@@ -137,7 +147,7 @@ export default function ArtistBookingPage() {
           </div>
         </div>
       </section>
-      
+
       {/* Top Artists to Book Section */}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
         <h2 className="text-3xl font-bold text-center mb-10">

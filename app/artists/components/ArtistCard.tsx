@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { MapPin, Star, Heart } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { useEffect } from 'react';
 
 interface ArtistCardProps {
   artist: Artist;
@@ -18,17 +19,71 @@ interface ArtistCardProps {
 export default function ArtistCard({ artist }: ArtistCardProps) {
   const [isFollowing, setIsFollowing] = useState(false);
 
-  const toggleFollow = () => {
-    setIsFollowing(!isFollowing);
-    // In a real app, you would also make an API call here
+  useEffect(() => {
+    const checkFollowStatus = async () => {
+      const followerId = localStorage.getItem("loggedInArtistId");
+      const followingId = artist.id;
+
+      if (!followerId || !followingId) return;
+
+      try {
+        const res = await fetch("http://localhost:5000/api/v1/follow/is-following", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ followerId, followingId }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.isFollowing) {
+          setIsFollowing(true);
+        }
+      } catch (err) {
+        console.error("❌ Failed to check follow status:", err);
+      }
+    };
+
+    checkFollowStatus();
+  }, [artist.id]);
+
+  const toggleFollow = async () => {
+    const followerId = localStorage.getItem("loggedInArtistId");
+    const followingId = artist.id;
+
+    if (!followerId || !followingId) {
+      console.warn("Missing followerId or followingId.");
+      return;
+    }
+
+    try {
+      const res = await fetch("http://localhost:5000/api/v1/follow", {
+        method: isFollowing ? "DELETE" : "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ followerId, followingId }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        setIsFollowing(!isFollowing);
+      } else {
+        console.error("❌ Follow/Unfollow failed:", data.message);
+      }
+    } catch (err) {
+      console.error("❌ Follow/Unfollow error:", err);
+    }
   };
 
   return (
     <Card className="overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300 flex flex-col bg-card">
       <CardHeader className="p-0 relative h-48 md:h-56">
         <Image
-          src={artist.imageUrl}
-          alt={artist.name}
+          src={artist.imageUrl || 'https://placehold.co/600x400.png'}
+          alt={artist.username}
           layout="fill"
           objectFit="cover"
           className="opacity-80 group-hover:opacity-100 transition-opacity"
@@ -36,7 +91,7 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent p-4 flex flex-col justify-end">
           <h2 className="text-2xl font-bold text-white line-clamp-2 leading-tight shadow-sm">
-            {artist.name}
+            {artist.username}
           </h2>
         </div>
         <Badge variant="secondary" className="absolute top-3 right-3 bg-black/50 text-white backdrop-blur-sm">
@@ -45,12 +100,12 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
       </CardHeader>
 
       <CardContent className="p-4 flex-grow">
-        <CardTitle className="text-lg mb-2">The {artist.name}</CardTitle>
-        
-        {artist.location && (
+        <CardTitle className="text-lg mb-2">The {artist.username}</CardTitle>
+
+        {artist.city && (
           <div className="flex items-center text-xs text-muted-foreground mb-1">
             <MapPin size={14} className="mr-1.5 flex-shrink-0" />
-            <span>{artist.location}</span>
+            <span>{artist?.city}, {artist?.state}</span>
           </div>
         )}
 
@@ -74,9 +129,9 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
             <span className="text-sm font-semibold text-primary">{artist.priceRange}</span>
           )}
         </div>
-        
+
         <CardDescription className="text-xs line-clamp-3 leading-relaxed">
-          {artist.description}
+          {artist.description || 'Some description to be written'}
         </CardDescription>
       </CardContent>
 

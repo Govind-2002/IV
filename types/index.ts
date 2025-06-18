@@ -15,12 +15,18 @@ export interface Artist {
   // New fields from registration update
   phone: string;
   email?: string; // Now optional
-  budget: string; // Artist-defined budget/rate (e.g., "₹15,000 per event", "Contact for quote")
+  budget: {
+    average: string;
+    minimum: string;
+  };
   city: string;
   state: string;
   performAbroad?: boolean;
   performPanIndia?: boolean;
-  preferredLocations?: string; // Text area for specific cities/regions
+  preferredLocations?: string;
+
+  // 🔥 Newly added
+  galleryImages?: string[]; // List of image URLs uploaded by the artist
 }
 
 export interface Product {

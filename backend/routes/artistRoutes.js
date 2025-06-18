@@ -1,6 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const artistController = require('../controllers/artistController');
+const multer = require('multer');
+const storage = multer.memoryStorage();
+const upload = multer({ storage });
 
 // GET all artists
 router.get('/', artistController.getAllArtists);
@@ -13,5 +16,10 @@ router.put('/:id', artistController.updateArtistProfile);
 
 router.patch('/:id/unavailable/add', artistController.addUnavailableDates);
 router.patch('/:id/unavailable/remove', artistController.removeUnavailableDates);
+
+// POST /api/v1/artists/:id/upload-image
+router.post('/:id/upload-image', upload.single('image'), artistController.uploadArtistImage);
+// PUT /api/v1/artists/:id/remove-image
+router.put('/:id/remove-image', artistController.removeArtistImage);
 
 module.exports = router;

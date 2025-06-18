@@ -1,5 +1,8 @@
 const Artist = require('../models/Artist');
-const Booking = require('../models/Booking')
+const Booking = require('../models/Booking');
+const multer = require('multer');
+const cloudinary = require('../utils/cloudinary');
+
 
 // @desc    Update an existing artist profile
 // @route   PUT /api/v1/artists/:id
@@ -8,6 +11,10 @@ exports.updateArtistProfile = async (req, res) => {
   try {
     const artistId = req.params.id;
     const updates = req.body;
+
+    if(!updates || !updates.budget.average || !updates.budget.minimum){
+      return res.status(400).json({ message: "Both average and minimum budgets are required" });
+    }
 
     const updatedArtist = await Artist.findByIdAndUpdate(artistId, updates, {
       new: true,
@@ -53,8 +60,16 @@ exports.getArtistById = async (req, res) => {
 // @access  Public
 exports.getAllArtists = async (req, res) => {
   try {
-    const artists = await Artist.find().sort({ createdAt: -1 }); // latest first
-    res.status(200).json(artists);
+    const artists = await Artist.find().sort({ createdAt: -1 }).lean();
+
+    const formattedArtists = artists.map(artist => ({
+      ...artist,
+      id: artist._id.toString(),
+      _id: undefined, // Remove _id
+      __v: undefined  // Optionally remove __v
+    }));
+
+    res.status(200).json(formattedArtists);
   } catch (error) {
     console.error("❌ Error fetching artists:", error);
     res.status(500).json({ message: "Server error", error: error.message });
@@ -134,5 +149,58 @@ exports.removeUnavailableDates = async (req, res) => {
   } catch (err) {
     console.error('❌ Remove unavailable dates error:', err);
     res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
+
+exports.removeArtistImage = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { imageUrl } = req.body;
+
+    if (!imageUrl) return res.status(400).json({ error: 'No image URL provided' });
+
+    const artist = await Artist.findById(id);
+    if (!artist) return res.status(404).json({ error: 'Artist not found' });
+
+    // Extract public_id from URL to delete from Cloudinary
+    const parts = imageUrl.split('/');
+    const filename = parts[parts.length - 1];
+    const publicId = `artist_gallery/${filename.split('.')[0]}`;
+
+    // Delete from Cloudinary
+    await cloudinary.uploader.destroy(publicId);
+
+    // Remove from DB
+    artist.galleryImages = artist.galleryImages.filter(url => url !== imageUrl);
+    await artist.save();
+
+    res.status(200).json({ message: 'Image deleted successfully' });
+  } catch (err) {
+    console.error('❌ Delete error:', err);
+    res.status(500).json({ error: 'Failed to delete image', detail: err.message });
+  }
+};
+
+exports.uploadArtistImage = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+
+    const file = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+
+    const result = await cloudinary.uploader.upload(file, {
+      folder: 'artist_gallery',
+    });
+
+    const artist = await Artist.findById(id);
+    if (!artist) return res.status(404).json({ error: 'Artist not found' });
+
+    artist.galleryImages = [...(artist.galleryImages || []), result.secure_url];
+    await artist.save();
+
+    res.status(200).json({ message: 'Image uploaded', imageUrl: result.secure_url });
+  } catch (err) {
+    console.error('❌ Upload error:', err);
+    res.status(500).json({ error: 'Upload failed', detail: err.message });
   }
 };

@@ -11,18 +11,38 @@ const artistSchema = new mongoose.Schema({
   },
   password: { type: String, required: true },
   role: { type: String, default: 'artist' },
+
+  // Existing fields
   category: String,
   phone: String,
   city: String,
   state: String,
-  budget: String,
+  budget: {
+    average: { type: String, required: true },
+    minimum: { type: String, required: true }
+  },
   performAbroad: Boolean,
   performPanIndia: Boolean,
   preferredLocations: String,
 
-  // 🆕 Manual unavailability tracking
+  // New fields from interface
+  description: { type: String, default: '' },         // Short description for cards
+  imageUrl: { type: String, default: '' },
+  location: { type: String, default: '' },            // General service location
+  detailedProfile: { type: String, default: '' },
+  rating: { type: Number, default: 0 },
+  priceRange: { type: String, enum: ['$', '$$', '$$$'], default: '$' },
+  dataAiHint: { type: String, default: '' },
+
+  // 🆕 Artist Gallery Images
+  galleryImages: {
+    type: [String],
+    default: []
+  },
+
+  // Manual unavailability tracking
   unavailableDates: {
-    type: [String], // Store dates as ['2025-08-20', '2025-09-01']
+    type: [String], // Format: ['2025-08-20', '2025-09-01']
     default: []
   },
 
@@ -30,12 +50,10 @@ const artistSchema = new mongoose.Schema({
 });
 
 // 🔐 Password hashing middleware
-artistSchema.pre('save', async function(next) {
+artistSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();
   this.password = await bcrypt.hash(this.password, 12);
   next();
 });
-
-// artist profile update
 
 module.exports = mongoose.model('Artist', artistSchema);
