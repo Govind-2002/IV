@@ -22,4 +22,17 @@ router.post('/:id/upload-image', upload.single('image'), artistController.upload
 // PUT /api/v1/artists/:id/remove-image
 router.put('/:id/remove-image', artistController.removeArtistImage);
 
+// POST /api/v1/artists/upload-image
+router.post('/upload-image', upload.single('image'), artistController.uploadProfileImage);
+
+// Route to upload video
+router.post(
+  '/:id/upload-video',
+  upload.single('video'),
+  artistController.uploadArtistVideo
+);
+
+// DELETE video route
+router.put('/:id/remove-video', artistController.removeArtistVideo);
+
 module.exports = router;

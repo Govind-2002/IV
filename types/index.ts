@@ -5,16 +5,16 @@ export interface Artist {
   category: 'Music' | 'Dance' | 'Drama' | 'Puppetry' | 'Visual Arts';
   description: string; // Short description for cards
   imageUrl: string;
-  location?: string; // General service location (e.g., "Jaipur, Rajasthan") - distinct from homeCity/State
+  location?: string; // General service location (e.g., "Jaipur, Rajasthan")
   detailedProfile: string; // Could be markdown or rich text
   rating?: number; // e.g., 4.5
   priceRange?: '$' | '$$' | '$$$'; // Categorical representation of price
   dataAiHint?: string;
   unavailableDates?: string[]; // YYYY-MM-DD format
 
-  // New fields from registration update
+  // Contact & pricing
   phone: string;
-  email?: string; // Now optional
+  email?: string;
   budget: {
     average: string;
     minimum: string;
@@ -23,10 +23,16 @@ export interface Artist {
   state: string;
   performAbroad?: boolean;
   performPanIndia?: boolean;
-  preferredLocations?: string;
 
-  // 🔥 Newly added
+  /**
+   * Preferred locations mapped by state → cities
+   * Example: { "Rajasthan": ["Jaipur", "Udaipur"], "Maharashtra": ["Mumbai", "Pune"] }
+   */
+  preferredLocations?: Record<string, string[]>;
+
+  // 🔥 Media galleries
   galleryImages?: string[]; // List of image URLs uploaded by the artist
+  videoGallery?: string[];  // List of video URLs uploaded by the artist
 }
 
 export interface Product {

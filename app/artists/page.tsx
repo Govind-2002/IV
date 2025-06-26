@@ -55,7 +55,7 @@ export default function ArtistBookingPage() {
 
   const handleExploreAll = () => {
     setSelectedCategory('All');
-    setFilteredArtists(mockArtists); // Show all artists
+    setFilteredArtists(allArtists); // Show all artists
     scrollToGrid();
   };
 
