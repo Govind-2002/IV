@@ -19,7 +19,7 @@ export default function UserLoginPage() {
     e.preventDefault();
 
     try {
-      const res = await fetch("http://localhost:5000/api/v1/auth/login", {
+      const res = await fetch("http://localhost:5000/api/v1/auth/login-user", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -35,6 +35,7 @@ export default function UserLoginPage() {
       localStorage.setItem('isLoggedIn', 'true');
       localStorage.setItem('userName', data.user?.username || 'User'); // Adjust if different
       localStorage.setItem('userType', 'user');
+      localStorage.setItem('LoggedInUserId', data.user?.id);
       window.dispatchEvent(new Event('local-storage-changed'));
 
       toast({

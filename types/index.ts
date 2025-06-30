@@ -35,6 +35,21 @@ export interface Artist {
   videoGallery?: string[];  // List of video URLs uploaded by the artist
 }
 
+export interface UserProfile {
+  id: string;
+  username: string;
+  name: {
+    firstName: string;
+    lastName: string;
+  };
+  email: string;
+  phone: string;
+  address: string;
+  role?: string; // Optional, default "user"
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface Product {
   id: string;
   name: string;

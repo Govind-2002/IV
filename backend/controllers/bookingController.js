@@ -7,6 +7,7 @@ const Artist = require('../models/Artist');
 exports.createBooking = async (req, res) => {
   try {
     const {
+      userId,
       artistId,
       eventName,
       eventDate,
@@ -20,6 +21,7 @@ exports.createBooking = async (req, res) => {
     } = req.body;
 
     const newBooking = await Booking.create({
+      userId,
       artistId,
       eventName,
       eventDate,

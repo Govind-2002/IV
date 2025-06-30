@@ -60,7 +60,7 @@ exports.getArtistById = async (req, res) => {
 // @access  Public
 exports.getAllArtists = async (req, res) => {
   try {
-    const artists = await Artist.find().sort({ createdAt: -1 }).lean();
+    const artists = await Artist.find().sort({ rating: -1 }).lean();
 
     const formattedArtists = artists.map(artist => ({
       ...artist,

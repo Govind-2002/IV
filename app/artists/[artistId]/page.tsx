@@ -104,7 +104,7 @@ export default function ArtistProfilePage() {
 
   useEffect(() => {
     const checkFollowStatus = async () => {
-      const loggedInArtistId = localStorage.getItem("loggedInArtistId");
+      const loggedInArtistId = localStorage.getItem("LoggedInUserId") || localStorage.getItem("loggedInArtistId");
 
       if (!loggedInArtistId || !artistId) return;
 
@@ -136,9 +136,9 @@ export default function ArtistProfilePage() {
   }, [artistId]);
 
   const toggleFollow = async () => {
-    const followerId = localStorage.getItem("loggedInArtistId"); // logged-in artist
+    const followerId = localStorage.getItem("LoggedInUserId") || localStorage.getItem("loggedInArtistId"); // logged-in artist
     const followingId = artistId; // artist whose profile is being viewed
-
+    console.log(followerId);
     if (!followerId || !followingId) {
       console.warn("Missing followerId or followingId.");
       return;

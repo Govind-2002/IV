@@ -75,7 +75,6 @@ export default function BookingFormPage() {
     fetchArtist();
   }, [artistId]);
 
-
   const handleSubmitBooking = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -87,6 +86,8 @@ export default function BookingFormPage() {
       return;
     }
 
+    const userId = localStorage.getItem('LoggedInUserId');
+
     try {
       const res = await fetch("http://localhost:5000/api/v1/bookings", {
         method: "POST",
@@ -94,6 +95,7 @@ export default function BookingFormPage() {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
+          userId,
           artistId,
           eventName,
           eventDate: selectedDate.toISOString(), // Send as ISO string

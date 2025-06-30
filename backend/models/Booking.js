@@ -8,6 +8,12 @@ const bookingSchema = new mongoose.Schema(
       ref: 'Artist'
     },
 
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
+      ref: 'User'
+    },
+
     // Event Info
     eventName: {
       type: String,
