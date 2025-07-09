@@ -58,11 +58,16 @@ const bookingSchema = new mongoose.Schema(
       enum: ['card', 'upi', 'netbanking'],
       required: true
     },
+    paymentStatus: {
+      type: String,
+      enum: ['unpaid', 'advance_paid', 'fully_paid'],
+      default: 'unpaid'
+    },
 
     // Optional: status
     status: {
       type: String,
-      enum: ['pending', 'confirmed', 'cancelled'],
+      enum: ['pending', 'confirmed', 'cancelled', 'completed'],
       default: 'pending'
     }
   },

@@ -21,6 +21,14 @@ const artistSchema = new mongoose.Schema({
     average: { type: String, required: true },
     minimum: { type: String, required: true }
   },
+  razorpayId: {
+    type: String,
+    default: ''
+  },
+  razorpaySecret: {
+    type: String,
+    default: ''
+  },
   performAbroad: Boolean,
   performPanIndia: Boolean,
   preferredLocations: {

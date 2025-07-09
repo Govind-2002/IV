@@ -19,6 +19,8 @@ export interface Artist {
     average: string;
     minimum: string;
   };
+  razorpayId?: string;
+  razorpaySecret?: string;
   city: string;
   state: string;
   performAbroad?: boolean;
@@ -50,6 +52,26 @@ export interface UserProfile {
   updatedAt?: string;
 }
 
+export interface Booking {
+  _id: string;
+  eventName: string;
+  eventDate: string;
+  eventTime: string;
+  contactName: string;
+  contactPhone: string;
+  contactEmail: string;
+  venue: string;
+  status: 'pending' | 'confirmed' | 'cancelled' | 'completed';
+  paymentMethod: string;
+  paymentStatus?: 'unpaid' | 'advance_paid' | 'fully_paid';
+  requirements?: string;
+  artistId: {
+    _id: string;
+    username: string;
+    category: string;
+  };
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -70,16 +92,16 @@ export interface NavItem {
   icon?: React.ElementType;
 }
 
-export interface Booking {
-  _id: string;
-  eventName: string;
-  eventDate: string;
-  eventTime: string;
-  venue: string;
-  contactName: string;
-  contactPhone: string;
-  contactEmail: string;
-  requirements?: string;
-  paymentMethod: 'card' | 'upi' | 'netbanking';
-  status: 'pending' | 'confirmed' | 'cancelled';
-}
+// export interface Booking {
+//   _id: string;
+//   eventName: string;
+//   eventDate: string;
+//   eventTime: string;
+//   venue: string;
+//   contactName: string;
+//   contactPhone: string;
+//   contactEmail: string;
+//   requirements?: string;
+//   paymentMethod: 'card' | 'upi' | 'netbanking';
+//   status: 'pending' | 'confirmed' | 'cancelled';
+// }

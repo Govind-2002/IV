@@ -11,4 +11,7 @@ router.get('/artist/:artistId', bookingController.getBookingsForArtist);
 router.patch('/:id/confirm', bookingController.confirmBooking);
 router.patch('/:id/decline', bookingController.declineBooking);
 
+// GET bookings by user
+router.get('/user/:userId', bookingController.getBookingsByUser);
+
 module.exports = router;

@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import type { Artist } from "@/types"; 1
 import { indianStatesWithCities } from '@/lib/mock-data';
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function ArtistProfilePage() {
   const { toast } = useToast();
@@ -39,6 +40,8 @@ export default function ArtistProfilePage() {
       average: '',
       minimum: '',
     },
+    razorpayId: '',
+    razorpaySecret: '',
     city: '',
     state: '',
     performAbroad: false,
@@ -59,6 +62,8 @@ export default function ArtistProfilePage() {
   const [deletingVideoUrl, setDeletingVideoUrl] = useState<string | null>(null);
   const [uploadingImages, setUploadingImages] = useState(false);
   const [deletingImageUrl, setDeletingImageUrl] = useState<string | null>(null);
+
+  const [showSecret, setShowSecret] = useState(false);
 
   useEffect(() => {
     const fetchArtistData = async () => {
@@ -113,7 +118,6 @@ export default function ArtistProfilePage() {
       preferredLocations: preferredLocationsMap,
     }));
   }, [preferredLocationsMap]);
-
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -494,6 +498,43 @@ export default function ArtistProfilePage() {
                 </div>
               </div>
             </section>
+
+            {/* Payment Information */}
+            <div>
+              <Label htmlFor="razorpayId">Razorpay ID</Label>
+              <Input
+                id="razorpayId"
+                value={formData.razorpayId}
+                onChange={(e) => setFormData({ ...formData, razorpayId: e.target.value })}
+                placeholder="rzp_live_********"
+              />
+            </div>
+
+            <div className="relative">
+              <Label htmlFor="razorpaySecret">Razorpay Secret</Label>
+              <Input
+                id="razorpaySecret"
+                type={showSecret ? "text" : "password"}
+                value={formData.razorpaySecret}
+                onChange={(e) =>
+                  setFormData({ ...formData, razorpaySecret: e.target.value })
+                }
+                placeholder="*************"
+                className="pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowSecret((prev) => !prev)}
+                className="absolute right-2 top-9 text-muted-foreground"
+                title={showSecret ? "Hide" : "Show"}
+              >
+                {showSecret ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
 
             {/* Location and Budget */}
             <section>

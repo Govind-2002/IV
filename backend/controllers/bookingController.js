@@ -20,11 +20,15 @@ exports.createBooking = async (req, res) => {
       paymentMethod
     } = req.body;
 
+    const rawDate = new Date(eventDate);
+    const istOffset = 5.5 * 60; // in minutes
+    const eventDateIST = new Date(rawDate.getTime() + istOffset * 60000);
+
     const newBooking = await Booking.create({
       userId,
       artistId,
       eventName,
-      eventDate,
+      eventDate: eventDateIST,
       eventTime,
       venue,
       contactName,
@@ -118,5 +122,34 @@ exports.declineBooking = async (req, res) => {
   } catch (err) {
     console.error('❌ Decline booking error:', err);
     res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
+
+/*
+ * @desc Get all bookings for a specific user
+ * @route GET /api/v1/bookings/user/:userId
+ * @access Public or Protected (based on your app's auth)
+ */
+exports.getBookingsByUser = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    const bookings = await Booking.find({ userId })
+      .populate('artistId', 'username category') // get artist name/category
+      .sort({ createdAt: -1 });
+
+    // Update any outdated status
+    const now = new Date();
+    for (const booking of bookings) {
+      if (booking.status === "confirmed" && booking.eventDate < now) {
+        booking.status = "completed";
+        await booking.save(); // Save the updated status
+      }
+    }
+
+    res.status(200).json({ bookings });
+  } catch (error) {
+    console.error("Failed to fetch user bookings:", error);
+    res.status(500).json({ error: "Failed to fetch bookings" });
   }
 };
