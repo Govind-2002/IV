@@ -5,28 +5,71 @@ export interface Artist {
   category: 'Music' | 'Dance' | 'Drama' | 'Puppetry' | 'Visual Arts';
   description: string; // Short description for cards
   imageUrl: string;
-  location?: string; // General service location (e.g., "Jaipur, Rajasthan") - distinct from homeCity/State
+  location?: string; // General service location (e.g., "Jaipur, Rajasthan")
   detailedProfile: string; // Could be markdown or rich text
   rating?: number; // e.g., 4.5
   priceRange?: '$' | '$$' | '$$$'; // Categorical representation of price
   dataAiHint?: string;
   unavailableDates?: string[]; // YYYY-MM-DD format
 
-  // New fields from registration update
+  // Contact & pricing
   phone: string;
-  email?: string; // Now optional
+  email?: string;
   budget: {
     average: string;
     minimum: string;
   };
+  razorpayId?: string;
+  razorpaySecret?: string;
   city: string;
   state: string;
   performAbroad?: boolean;
   performPanIndia?: boolean;
-  preferredLocations?: string;
 
-  // 🔥 Newly added
+  /**
+   * Preferred locations mapped by state → cities
+   * Example: { "Rajasthan": ["Jaipur", "Udaipur"], "Maharashtra": ["Mumbai", "Pune"] }
+   */
+  preferredLocations?: Record<string, string[]>;
+
+  // 🔥 Media galleries
   galleryImages?: string[]; // List of image URLs uploaded by the artist
+  videoGallery?: string[];  // List of video URLs uploaded by the artist
+}
+
+export interface UserProfile {
+  id: string;
+  username: string;
+  name: {
+    firstName: string;
+    lastName: string;
+  };
+  email: string;
+  phone: string;
+  address: string;
+  role?: string; // Optional, default "user"
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface Booking {
+  _id: string;
+  eventName: string;
+  eventDate: string;
+  eventTime: string;
+  contactName: string;
+  contactPhone: string;
+  contactEmail: string;
+  venue: string;
+  status: 'pending' | 'confirmed' | 'cancelled' | 'completed';
+  paymentMethod: string;
+  paymentStatus?: 'unpaid' | 'advance_paid' | 'fully_paid';
+  requirements?: string;
+  artistId: {
+    _id: string;
+    username: string;
+    category: string;
+  };
 }
 
 export interface Product {
@@ -49,16 +92,16 @@ export interface NavItem {
   icon?: React.ElementType;
 }
 
-export interface Booking {
-  _id: string;
-  eventName: string;
-  eventDate: string;
-  eventTime: string;
-  venue: string;
-  contactName: string;
-  contactPhone: string;
-  contactEmail: string;
-  requirements?: string;
-  paymentMethod: 'card' | 'upi' | 'netbanking';
-  status: 'pending' | 'confirmed' | 'cancelled';
-}
+// export interface Booking {
+//   _id: string;
+//   eventName: string;
+//   eventDate: string;
+//   eventTime: string;
+//   venue: string;
+//   contactName: string;
+//   contactPhone: string;
+//   contactEmail: string;
+//   requirements?: string;
+//   paymentMethod: 'card' | 'upi' | 'netbanking';
+//   status: 'pending' | 'confirmed' | 'cancelled';
+// }

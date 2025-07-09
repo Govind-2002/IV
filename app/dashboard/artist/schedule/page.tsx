@@ -147,7 +147,6 @@ export default function ArtistSchedulePage() {
     }
   };
 
-
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold flex items-center gap-2">
@@ -175,7 +174,7 @@ export default function ArtistSchedulePage() {
                   </div>
                   <Badge variant={
                     event.status === "confirmed" ? "default" :
-                      // event.status === "Completed" ? "secondary" :
+                      event.status === "completed" ? "secondary" :
                       "outline"
                   }>
                     {event.status}

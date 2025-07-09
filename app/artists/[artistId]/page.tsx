@@ -104,7 +104,7 @@ export default function ArtistProfilePage() {
 
   useEffect(() => {
     const checkFollowStatus = async () => {
-      const loggedInArtistId = localStorage.getItem("loggedInArtistId");
+      const loggedInArtistId = localStorage.getItem("LoggedInUserId") || localStorage.getItem("loggedInArtistId");
 
       if (!loggedInArtistId || !artistId) return;
 
@@ -136,9 +136,9 @@ export default function ArtistProfilePage() {
   }, [artistId]);
 
   const toggleFollow = async () => {
-    const followerId = localStorage.getItem("loggedInArtistId"); // logged-in artist
+    const followerId = localStorage.getItem("LoggedInUserId") || localStorage.getItem("loggedInArtistId"); // logged-in artist
     const followingId = artistId; // artist whose profile is being viewed
-
+    console.log(followerId);
     if (!followerId || !followingId) {
       console.warn("Missing followerId or followingId.");
       return;
@@ -260,7 +260,7 @@ export default function ArtistProfilePage() {
               {artist.priceRange && (
                 <div className="flex items-center gap-1">
                   <DollarSign size={16} className="text-accent" />
-                  <span>{artist.priceRange}</span>
+                  <span>{artist.budget.average || 'No info'}</span>
                 </div>
               )}
             </div>
@@ -289,20 +289,6 @@ export default function ArtistProfilePage() {
             </TabsList>
             <TabsContent value="gallery" className="mt-6">
               <h2 className="text-2xl font-semibold mb-4">Image Gallery</h2>
-              {/* <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                {[1, 2, 3, 4].map(i => (
-                  <div key={`gallery-${i}`} className="aspect-video bg-muted rounded-lg overflow-hidden shadow-md hover:opacity-80 transition-opacity">
-                    <Image
-                      src={`https://placehold.co/400x300.png`}
-                      alt={`Gallery Image ${i}`}
-                      width={400}
-                      height={300}
-                      className="object-cover w-full h-full"
-                      data-ai-hint="artist portfolio image"
-                    />
-                  </div>
-                ))}
-              </div> */}
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                 {artist?.galleryImages && artist.galleryImages.length > 0 ? (
                   artist.galleryImages.map((url, i) => (
@@ -327,14 +313,30 @@ export default function ArtistProfilePage() {
 
             </TabsContent>
             <TabsContent value="videos" className="mt-6">
-              <Card className="shadow-sm">
-                <CardContent className="pt-6 text-center">
-                  <VideoIcon size={48} className="mx-auto text-muted-foreground mb-4" />
-                  <p className="text-muted-foreground">No videos available yet.</p>
-                  <p className="text-xs text-muted-foreground mt-1">Video showcase feature coming soon.</p>
-                </CardContent>
-              </Card>
+              <h2 className="text-2xl font-semibold mb-4">Video Gallery</h2>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {artist.videoGallery && artist.videoGallery.length > 0 ? (
+                  artist.videoGallery.map((url, i) => (
+                    <div
+                      key={`video-${i}`}
+                      className="aspect-video bg-muted rounded-lg overflow-hidden shadow-md hover:opacity-80 transition-opacity"
+                    >
+                      <video
+                        src={url}
+                        controls
+                        className="w-full h-full object-cover"
+                        data-ai-hint="artist portfolio video"
+                      />
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-muted-foreground col-span-full text-center">
+                    No videos in gallery yet.
+                  </p>
+                )}
+              </div>
             </TabsContent>
+
             <TabsContent value="availability" className="mt-6">
               <Card className="shadow-sm">
                 <CardHeader>

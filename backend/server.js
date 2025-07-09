@@ -7,6 +7,8 @@ const artistRoutes = require("./routes/artistRoutes");
 const followRoutes = require('./routes/followRoutes');
 const productRoutes = require('./routes/productRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
+const paymentRoutes = require('./routes/paymentRoutes');
+const userRoutes = require("./routes/userRoutes");
 
 dotenv.config();
 const app = express();
@@ -31,6 +33,10 @@ app.use('/api/v1/artists', artistRoutes);
 app.use('/api/v1/follow', followRoutes);
 app.use('/api/v1/products', productRoutes);
 app.use('/api/v1/bookings', bookingRoutes);
+app.use('/api/v1/payments', paymentRoutes);
+
+// User related routes
+app.use("/api/v1/users", userRoutes);
 
 // A simple root endpoint (optional)
 app.get("/", (req, res) => {

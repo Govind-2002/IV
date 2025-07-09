@@ -21,7 +21,7 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
 
   useEffect(() => {
     const checkFollowStatus = async () => {
-      const followerId = localStorage.getItem("loggedInArtistId");
+      const followerId = localStorage.getItem("LoggedInUserId") || localStorage.getItem("loggedInArtistId");
       const followingId = artist.id;
 
       if (!followerId || !followingId) return;
@@ -49,7 +49,7 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
   }, [artist.id]);
 
   const toggleFollow = async () => {
-    const followerId = localStorage.getItem("loggedInArtistId");
+    const followerId = localStorage.getItem("LoggedInUserId") || localStorage.getItem("loggedInArtistId");
     const followingId = artist.id;
 
     if (!followerId || !followingId) {
@@ -126,7 +126,7 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
             </div>
           )}
           {artist.priceRange && (
-            <span className="text-sm font-semibold text-primary">{artist.priceRange}</span>
+            <span className="text-sm font-semibold text-primary">${artist.budget?.average}</span>
           )}
         </div>
 

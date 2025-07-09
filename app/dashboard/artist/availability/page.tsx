@@ -22,11 +22,11 @@ export default function ArtistAvailabilityPage() {
     setLoggedInArtistId(artistId);
 
     if (artistId) {
-      const storedDatesString = localStorage.getItem(`artistUnavailability_${artistId}`);
-      if (storedDatesString) {
-        const parsedDates = JSON.parse(storedDatesString) as string[];
-        setSelectedDates(parsedDates.map(dateStr => parseISO(dateStr)));
-      } else {
+      // const storedDatesString = localStorage.getItem(`artistUnavailability_${artistId}`);
+      // if (storedDatesString) {
+      //   const parsedDates = JSON.parse(storedDatesString) as string[];
+      //   setSelectedDates(parsedDates.map(dateStr => parseISO(dateStr)));
+      // } else {
         // 🔄 Fetch from API if no data in localStorage
         fetch(`http://localhost:5000/api/v1/artists/${artistId}`)
           .then(res => res.json())
@@ -42,7 +42,7 @@ export default function ArtistAvailabilityPage() {
             console.error("Error fetching artist info:", err);
             setSelectedDates([]);
           });
-      }
+      // }
     } else {
       setSelectedDates([]);
     }
@@ -83,7 +83,7 @@ export default function ArtistAvailabilityPage() {
 
       if (response.ok) {
         // Optional: Also update localStorage for quick UI reference
-        localStorage.setItem(`artistUnavailability_${loggedInArtistId}`, JSON.stringify(data.unavailableDates));
+        // localStorage.setItem(`artistUnavailability_${loggedInArtistId}`, JSON.stringify(data.unavailableDates));
 
         toast({
           title: "Availability Updated",

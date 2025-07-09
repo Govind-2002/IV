@@ -60,7 +60,7 @@ exports.getArtistById = async (req, res) => {
 // @access  Public
 exports.getAllArtists = async (req, res) => {
   try {
-    const artists = await Artist.find().sort({ createdAt: -1 }).lean();
+    const artists = await Artist.find().sort({ rating: -1 }).lean();
 
     const formattedArtists = artists.map(artist => ({
       ...artist,
@@ -202,5 +202,114 @@ exports.uploadArtistImage = async (req, res) => {
   } catch (err) {
     console.error('❌ Upload error:', err);
     res.status(500).json({ error: 'Upload failed', detail: err.message });
+  }
+};
+
+/*
+ * @desc Upload image to Cloudinary and optionally associate it with an artist
+ * @route POST /api/v1/artists/upload-image
+ * @access Public or Auth-Protected
+ */
+exports.uploadProfileImage = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: "No file uploaded" });
+    }
+    
+    const file = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+    
+    const result = await cloudinary.uploader.upload(file, {
+      folder: 'artist_profiles',
+    });
+    
+
+    if (req.body.artistId) {
+      const artist = await Artist.findById(req.body.artistId);
+      if (!artist) {
+        return res.status(404).json({ error: "Artist not found" });
+      }
+
+      artist.imageUrl = result.secure_url;
+      await artist.save();
+    }
+
+    res.status(200).json({ imageUrl: result.secure_url });
+  } catch (error) {
+    console.error("Upload error:", error);
+    res.status(500).json({ error: "Upload failed", details: error.message });
+  }
+};
+
+/*
+ * @desc Upload a video and add it to the artist's video gallery
+ * @route POST /api/v1/artists/:id/upload-video
+ * @access Public or Auth-Protected
+ */
+exports.uploadArtistVideo = async (req, res) => {
+  const artistId = req.params.id;
+
+  if (!req.file) {
+    return res.status(400).json({ error: "No file uploaded" });
+  }
+
+  try {
+    const fileStr = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+
+    const result = await cloudinary.uploader.upload(fileStr, {
+      resource_type: "video", // 🔑 tells Cloudinary this is a video
+      folder: "artist_videos"
+    });
+
+    const artist = await Artist.findById(artistId);
+    if (!artist) {
+      return res.status(404).json({ error: "Artist not found" });
+    }
+
+    artist.videoGallery.push(result.secure_url);
+    await artist.save();
+
+    res.status(200).json({ videoUrl: result.secure_url });
+  } catch (error) {
+    console.error("Video upload error:", error);
+    res.status(500).json({ error: "Failed to upload video", details: error.message });
+  }
+};
+
+/*
+ * @desc Remove a video from Cloudinary and the artist's videoGallery array
+ * @route PUT /api/v1/artists/:id/remove-video
+ * @access Private
+ */
+exports.removeArtistVideo = async (req, res) => {
+  const { id } = req.params;
+  const { videoUrl } = req.body;
+
+  if (!videoUrl) {
+    return res.status(400).json({ error: "No video URL provided" });
+  }
+
+  try {
+    // Extract public_id from URL
+    const publicId = videoUrl.split('/').pop().split('.')[0]; // e.g., "artist_videos/abc123"
+    const folderPrefix = 'artist_videos/';
+
+    // Delete from Cloudinary
+    await cloudinary.uploader.destroy(`${folderPrefix}${publicId}`, {
+      resource_type: 'video',
+    });
+
+    // Remove URL from artist document
+    const artist = await Artist.findById(id);
+    if (!artist) {
+      return res.status(404).json({ error: "Artist not found" });
+    }
+
+    artist.videoGallery = artist.videoGallery.filter(url => url !== videoUrl);
+    await artist.save();
+
+    return res.status(200).json({ message: "Video deleted successfully" });
+  } catch (error) {
+    console.error("❌ Error removing video:", error);
+    res.status(500).json({ error: "Server error while deleting video", details: error.message });
   }
 };

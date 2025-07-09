@@ -25,7 +25,7 @@ export default function BookingFormPage() {
 
   const [artist, setArtist] = useState<Artist | undefined>(undefined);
   const [artistUnavailableDates, setArtistUnavailableDates] = useState<Date[]>([]);
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+  const [eventDate, setEventDate] = useState<Date | undefined>(undefined);
   const [isClient, setIsClient] = useState(false);
 
   // Form state
@@ -75,17 +75,18 @@ export default function BookingFormPage() {
     fetchArtist();
   }, [artistId]);
 
-
   const handleSubmitBooking = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!selectedDate) {
+    if (!eventDate) {
       toast({
         title: "Please select an event date.",
         variant: "destructive",
       });
       return;
     }
+
+    const userId = localStorage.getItem('LoggedInUserId');
 
     try {
       const res = await fetch("http://localhost:5000/api/v1/bookings", {
@@ -94,9 +95,10 @@ export default function BookingFormPage() {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
+          userId,
           artistId,
           eventName,
-          eventDate: selectedDate.toISOString(), // Send as ISO string
+          eventDate: eventDate.toISOString(), // Send as ISO string
           eventTime,
           venue,
           contactName,
@@ -112,13 +114,13 @@ export default function BookingFormPage() {
       if (res.ok) {
         toast({
           title: "Booking Confirmed!",
-          description: `Your request to book ${artist?.username} for ${eventName} on ${format(selectedDate, 'PPP')} has been submitted.`,
+          description: `Your request to book ${artist?.username} for ${eventName} on ${format(eventDate, 'PPP')} has been submitted.`,
           duration: 6000
         });
 
         // Reset form
         setEventName('');
-        setSelectedDate(undefined);
+        setEventDate(undefined);
         setEventTime('');
         setVenue('');
         setContactName('');
@@ -216,8 +218,8 @@ export default function BookingFormPage() {
                 <Label htmlFor="eventDate">Event Date *</Label>
                 <Calendar
                   mode="single"
-                  selected={selectedDate}
-                  onSelect={setSelectedDate}
+                  selected={eventDate}
+                  onSelect={setEventDate}
                   disabled={artistUnavailableDates}
                   initialFocus
                   fromDate={new Date()}
@@ -226,7 +228,7 @@ export default function BookingFormPage() {
                     day_disabled: "text-destructive line-through opacity-70",
                   }}
                 />
-                {selectedDate && <p className="text-sm text-muted-foreground">Selected date: {format(selectedDate, 'PPP')}</p>}
+                {eventDate && <p className="text-sm text-muted-foreground">Selected date: {format(eventDate, 'PPP')}</p>}
               </div>
             </section>
 

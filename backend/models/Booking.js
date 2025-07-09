@@ -8,6 +8,12 @@ const bookingSchema = new mongoose.Schema(
       ref: 'Artist'
     },
 
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
+      ref: 'User'
+    },
+
     // Event Info
     eventName: {
       type: String,
@@ -52,11 +58,16 @@ const bookingSchema = new mongoose.Schema(
       enum: ['card', 'upi', 'netbanking'],
       required: true
     },
+    paymentStatus: {
+      type: String,
+      enum: ['unpaid', 'advance_paid', 'fully_paid'],
+      default: 'unpaid'
+    },
 
     // Optional: status
     status: {
       type: String,
-      enum: ['pending', 'confirmed', 'cancelled'],
+      enum: ['pending', 'confirmed', 'cancelled', 'completed'],
       default: 'pending'
     }
   },

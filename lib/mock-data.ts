@@ -158,6 +158,13 @@ export const productCategories = ['Handicrafts', 'Books', 'Apparel', 'Decor', 'S
 export const indianStates = [
   'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'
 ];
+export const indianStatesWithCities: Record<string, string[]> = {
+  Maharashtra: ['Mumbai', 'Pune', 'Nagpur'],
+  Rajasthan: ['Jaipur', 'Udaipur', 'Jodhpur'],
+  Karnataka: ['Bengaluru', 'Mysuru'],
+  Gujarat: ['Ahmedabad', 'Surat'],
+  // Add more...
+};
 
 export const indianMajorCities = ['Mumbai', 'Delhi', 'Bangalore', 'Chennai', 'Kolkata', 'Hyderabad', 'Pune', 'Ahmedabad', 'Jaipur', 'Lucknow'];
 

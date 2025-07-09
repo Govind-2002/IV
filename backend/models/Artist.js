@@ -21,9 +21,21 @@ const artistSchema = new mongoose.Schema({
     average: { type: String, required: true },
     minimum: { type: String, required: true }
   },
+  razorpayId: {
+    type: String,
+    default: ''
+  },
+  razorpaySecret: {
+    type: String,
+    default: ''
+  },
   performAbroad: Boolean,
   performPanIndia: Boolean,
-  preferredLocations: String,
+  preferredLocations: {
+    type: Map, // Key: state, Value: array of cities
+    of: [String],
+    default: {},
+  },
 
   // New fields from interface
   description: { type: String, default: '' },         // Short description for cards
@@ -34,8 +46,14 @@ const artistSchema = new mongoose.Schema({
   priceRange: { type: String, enum: ['$', '$$', '$$$'], default: '$' },
   dataAiHint: { type: String, default: '' },
 
-  // 🆕 Artist Gallery Images
+  // Gallery images
   galleryImages: {
+    type: [String],
+    default: []
+  },
+
+  // 🆕 Video gallery
+  videoGallery: {
     type: [String],
     default: []
   },
