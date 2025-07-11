@@ -1,8 +1,11 @@
+'use client'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { DollarSign, TrendingUp, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
+import { Payment } from "@/types";
 
 const mockEarnings = [
   {
@@ -35,10 +38,35 @@ const mockEarnings = [
   }
 ];
 
-const totalEarned = mockEarnings.filter(e => e.status === 'Paid').reduce((sum, item) => sum + item.amount, 0);
-const pendingPayout = mockEarnings.filter(e => e.status === 'Pending Payout').reduce((sum, item) => sum + item.amount, 0);
-
 export default function ArtistEarningsPage() {
+  const [payments, setPayments] = useState<Payment[]>([]);
+  const [pendingPayout, setPendingPayout] = useState<number>(0);
+
+  useEffect(() => {
+    const artistId = localStorage.getItem("loggedInArtistId");
+    if (!artistId) return;
+
+    const fetchPayments = async () => {
+      try {
+        const res = await fetch(`http://localhost:5000/api/v1/payments/artist/${artistId}`);
+        const data = await res.json();
+
+        if (res.ok) {
+          setPayments(data.payments);
+          setPendingPayout(data.pendingPayout || 0);
+        } else {
+          console.error("Failed to fetch payments:", data.error);
+        }
+      } catch (err) {
+        console.error("Error fetching payments:", err);
+      }
+    };
+
+    fetchPayments();
+  }, []);
+
+  const totalEarned = payments.filter(p => p.status === 'success').reduce((sum, p) => sum + p.amount, 0);
+
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold flex items-center gap-2">
@@ -92,20 +120,20 @@ export default function ArtistEarningsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {mockEarnings.map((earning) => (
-                <TableRow key={earning.id}>
+              {payments.map((earning) => (
+                <TableRow key={earning._id}>
                   <TableCell>{new Date(earning.eventDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</TableCell>
                   <TableCell>{earning.eventName}</TableCell>
                   <TableCell className="text-right">{earning.amount.toLocaleString('en-IN')}</TableCell>
                   <TableCell className="text-center">
-                    <Badge variant={earning.status === "Paid" ? "default" : "outline"}
-                           className={earning.status === "Paid" ? "bg-green-500/20 text-green-700 border-green-500/50" : "bg-yellow-500/20 text-yellow-700 border-yellow-500/50"}>
-                      {earning.status}
+                    <Badge variant={earning.paymentType === "advance" ? "default" : "outline"}
+                           className={earning.paymentType === "remaining" ? "bg-green-500/20 text-green-700 border-green-500/50" : "bg-yellow-500/20 text-yellow-700 border-yellow-500/50"}>
+                      {earning.paymentType}
                     </Badge>
                   </TableCell>
                 </TableRow>
               ))}
-               {mockEarnings.length === 0 && (
+               {payments.length === 0 && (
                 <TableRow>
                     <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
                     No earnings data available yet.
