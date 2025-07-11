@@ -91,3 +91,32 @@ exports.verifyPayment = async (req, res) => {
   }
 };
 
+exports.getArtistPayments = async (req, res) => {
+  try {
+    const { artistId } = req.params;
+
+    // 1. All successful payments
+    const payments = await Payment.find({ artistId }).sort({ createdAt: -1 });
+
+    // 2. Pending payouts logic from bookings
+    const pendingBookings = await Booking.find({
+      artistId,
+      $or: [
+        { status: "confirmed", paymentStatus: "unpaid" },
+        { status: "completed", paymentStatus: "advance_paid" }
+      ]
+    });
+
+    // Calculate total pending payout from these bookings
+    const pendingTotal = pendingBookings.reduce((sum, b) => {
+      if (b.status === "confirmed") return sum + 500;      // advance pending
+      if (b.status === "completed") return sum + 1000;     // final pending
+      return sum;
+    }, 0);
+
+    res.status(200).json({ payments, pendingPayout: pendingTotal });
+  } catch (error) {
+    console.error("❌ Error fetching artist payments:", error);
+    res.status(500).json({ error: "Failed to fetch artist payments" });
+  }
+};

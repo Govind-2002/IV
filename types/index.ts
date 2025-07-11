@@ -72,6 +72,23 @@ export interface Booking {
   };
 }
 
+export interface Payment {
+  _id: string;
+  bookingId: string;
+  artistId: string;
+  userId: string;
+  eventName: string;
+  eventDate: string;
+  amount: number;
+  paymentType: 'advance' | 'remaining';
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  razorpaySignature?: string;
+  status: 'success' | 'failed';
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface Product {
   id: string;
   name: string;
