@@ -101,7 +101,7 @@ exports.login = async (req, res) => {
 // @route   POST /api/v1/auth/signup-user
 // @access  Public
 exports.userSignup = async (req, res) => {
-  console.log("👤 User Signup Request:", req.body);
+  console.log(" User Signup Request:", req.body);
 
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -109,7 +109,7 @@ exports.userSignup = async (req, res) => {
   }
 
   try {
-    const { username, email, password } = req.body;
+    const { username, email,phone, password } = req.body;
 
     const existingUser = await User.findOne({ email: email.toLowerCase() });
     if (existingUser) {
@@ -121,6 +121,7 @@ exports.userSignup = async (req, res) => {
     const newUser = new User({
       username,
       email: email.toLowerCase(),
+      phone,
       password: hashedPassword,
       role: "user"
     });
@@ -134,6 +135,7 @@ exports.userSignup = async (req, res) => {
         id: savedUser._id,
         username: savedUser.username,
         email: savedUser.email,
+        phone: savedUser.phone,
         role: savedUser.role
       }
     });
@@ -142,6 +144,8 @@ exports.userSignup = async (req, res) => {
     return res.status(500).json({ message: "Server error during user signup", error: err.message });
   }
 };
+
+
 
 // -------------------------
 // @desc    Login a user
@@ -182,6 +186,7 @@ exports.userLogin = async (req, res) => {
     return res.status(500).json({ message: "Server error during user login", error: err.message });
   }
 };
+
 
 
 

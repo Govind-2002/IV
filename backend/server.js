@@ -9,6 +9,7 @@ const productRoutes = require('./routes/productRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const userRoutes = require("./routes/userRoutes");
+const client = require("./utils/whatsappClient");
 
 dotenv.config();
 const app = express();

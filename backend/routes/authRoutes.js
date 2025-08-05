@@ -5,9 +5,15 @@ const { signup, login, userSignup, userLogin } = require("../controllers/authCon
 // const artistController = require("../controllers/artistController");
 
 
-// router.get("/artist/:id", artistController.getArtistProfile);
 
+const otpController = require("../controllers/otpController");
 
+router.post("/send-otp", otpController.sendOtp);
+router.post("/verify-otp", otpController.verifyOtp);
+
+const { sendOtp } = require("../controllers/otpController");
+
+router.post("/send-otp", sendOtp);
 
 
 // @route   GET /api/v1/auth/test
